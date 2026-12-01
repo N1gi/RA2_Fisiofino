@@ -14,3 +14,16 @@ CREATE TABLE IF NOT EXISTS patient (
     telephone    VARCHAR(30),
     email        VARCHAR(150)
 );
+
+CREATE TABLE IF NOT EXISTS disease (
+    snomed_code  BIGINT       PRIMARY KEY,
+    name_disease VARCHAR(150) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS patient_disease (
+    id_diagnosis SERIAL PRIMARY KEY,
+    id_patient   INTEGER NOT NULL REFERENCES patient (id_patient),
+    snomed_code  BIGINT NOT NULL REFERENCES disease (snomed_code),
+    status       VARCHAR(30),
+    treatment    VARCHAR(100)
+);

@@ -4,8 +4,6 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 
-import javax.xml.crypto.dsig.spec.ExcC14NParameterSpec;
-
 import com.fisiofino.LectorXML;
 import com.fisiofino.database.GestioPacients;
 import com.fisiofino.model.MalaltiaPacient;
@@ -68,7 +66,7 @@ public class Controller {
     }
 
     private void carregarXml() throws Exception {
-        Path xml = Path.of("pacients_bluebutton.xml");
+        Path xml = Path.of("pacientes_bluebutton.xml");
         List<Pacient> pacients = LectorXML.llegirPacients(xml);
         List<MalaltiaPacient> malalties = LectorXML.llegirMalalties(xml);
 
@@ -83,6 +81,56 @@ public class Controller {
             gestiopacients.CreateMalaltiaPacient(malatia);
         }
         vista.mostraMissatge("Informació carregada correctament");
+    }
+
+    private void consultarInfoPersonal() throws Exception {
+        String nif = vista.demana( "Nif: ");
+        Pacient p = gestiopacients.findBydniNie(nif);
+        if (p == null) {
+            vista.mostraMissatge("Pacient no existeix");
+        } else {
+            vista.mostraPacient(p);
+        }
+    }
+
+    private void consultarInfoMedica() throws Exception {
+        String nif = vista.demana( "Nif: ");
+        Pacient p = gestiopacients.findBydniNie(nif);
+        if (p == null) {
+            vista.mostraMissatge("Pacient no existeix");
+        } else {
+            List<MalaltiaPacient> list = gestiopacients.findDiseaseBydniNie(nif);
+            if (list.isEmpty()) {
+                vista.mostraMissatge("Pacient sense malalties registrats");
+            } else {
+                vista.mostraMalaltiesPacient(list);
+            }
+        }
+    }
+
+    private void consultarTots() throws Exception {
+        List<Pacient> pacients = gestiopacients.findAllPacients();
+        if (pacients.isEmpty()) {
+            vista.mostraMissatge("No hi ha pacients registrats");
+        } else {
+            vista.mostraPacients(pacients);
+        }
+    }
+
+    private void modificarEstat() throws Exception {
+        String nif = vista.demana( "Nif: ");
+        Pacient p = gestiopacients.findBydniNie(nif);
+        if (p == null) {
+            vista.mostraMissatge("Pacient no existeix");
+        } else {
+            String code = vista.demana("Codi: ");
+            String status = vista.demana("Nou estat: ");
+            if (gestiopacients.updateStatus(p.getIdPatient(), code, status)) {
+                vista.mostraMissatge("Estat modificat");
+            } else {
+                vista.mostraMissatge("No hi ha diagnosis amb el codi");
+            }
+        }
     }
 
 
